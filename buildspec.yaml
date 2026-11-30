@@ -29,20 +29,47 @@ phases:
       - REGISTRY_URI=518241560725.dkr.ecr.eu-west-1.amazonaws.com
       - REPOSITORY_URI=518241560725.dkr.ecr.eu-west-1.amazonaws.com/docbyte-nuxeo
       - IMAGE_TAG=${VERSION:=latest}
-      - export MAVEN_ARGS=" -Prelease,distrib,docker -nsu -ntp -Djdk.util.zip.disableZip64ExtraFieldValidation=true -Dnuxeo.skip.enforcer=true -Dcustom.environment=mongodb -Dcustom.environment.log.dir=target-mongodb -Dnuxeo.test.core=mongodb -Ddocker.verbose=true"
+      - MAVEN_COMMON_ARGS="-nsu -ntp -Djdk.util.zip.disableZip64ExtraFieldValidation=true -Dnuxeo.skip.enforcer=true -Dcustom.environment=mongodb -Dcustom.environment.log.dir=target-mongodb -Dnuxeo.test.core=mongodb -Ddocker.verbose=true"
+      # versions:set always runs with every profile, so all modules (including docker) get the new version
+      - export MAVEN_ARGS="-Prelease,distrib,docker $MAVEN_COMMON_ARGS"
       - ./update-version.sh
+      # Tune the build per build type. Maven 3.9 also reads the exported MAVEN_ARGS on its own,
+      # so it must hold the final profile list, not just the arguments passed on the command line.
+      - |
+        MAVEN_PROFILES="release,distrib,docker"
+        MAVEN_EXTRA_ARGS=""
+        MAVEN_EXCLUDED_PROJECTS="!cloud.docbyte.nuxeo.docker:nuxeo-benchmark-docker-image"
+        PUBLISH_DOCKER_IMAGE=true
+        if [[ "$BUILD_TYPE" == "release" ]]; then
+          # A release tag is cut from a release branch commit that already passed its PR and branch builds
+          echo "Release build: skipping tests, they already ran on this commit"
+          MAVEN_EXTRA_ARGS="-DskipTests"
+        elif [[ "$CODEBUILD_WEBHOOK_TRIGGER" == *"pr/"* ]]; then
+          # PRs only validate the change: no Docker image, and nothing pushed to ECR (incl. the latest tag)
+          echo "PR build: skipping the Docker image build and push"
+          MAVEN_PROFILES="release,distrib"
+          MAVEN_EXCLUDED_PROJECTS=""
+          PUBLISH_DOCKER_IMAGE=false
+        fi
+        export MAVEN_ARGS="-P$MAVEN_PROFILES $MAVEN_COMMON_ARGS $MAVEN_EXTRA_ARGS"
+        echo "BUILD_TYPE=$BUILD_TYPE MAVEN_ARGS=$MAVEN_ARGS PUBLISH_DOCKER_IMAGE=$PUBLISH_DOCKER_IMAGE"
 
   build:
     commands:
-      - LANG=en_US.utf8 mvn -pl "!cloud.docbyte.nuxeo.docker:nuxeo-benchmark-docker-image" $MVN_GOAL $MAVEN_ARGS -fae
+      - LANG=en_US.utf8 mvn ${MAVEN_EXCLUDED_PROJECTS:+-pl "$MAVEN_EXCLUDED_PROJECTS"} $MVN_GOAL $MAVEN_ARGS -fae
       - mvn -DskipTests=true $MAVEN_ARGS -f parent/pom.xml $MVN_GOAL
-      - docker tag nuxeo/nuxeo:2025.x $REPOSITORY_URI:latest
-      - docker tag nuxeo/nuxeo:2025.x $REPOSITORY_URI:$IMAGE_TAG
       - echo Build finished on `date`
-      - echo Pushing the Docker images...
-      - docker push $REPOSITORY_URI:latest
-      - docker push $REPOSITORY_URI:$IMAGE_TAG
-      - echo Deployment done `date`
+      - |
+        if [[ "$PUBLISH_DOCKER_IMAGE" == "true" ]]; then
+          echo Pushing the Docker images...
+          docker tag nuxeo/nuxeo:2025.x $REPOSITORY_URI:latest
+          docker tag nuxeo/nuxeo:2025.x $REPOSITORY_URI:$IMAGE_TAG
+          docker push $REPOSITORY_URI:latest
+          docker push $REPOSITORY_URI:$IMAGE_TAG
+          echo Deployment done `date`
+        else
+          echo Skipping the Docker image push
+        fi
     finally:
       - docker images
 reports:
