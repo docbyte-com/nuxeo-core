@@ -57,6 +57,7 @@ import org.apache.kafka.common.Cluster;
 import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.PartitionInfo;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.errors.NotLeaderOrFollowerException;
 import org.apache.kafka.common.errors.UnknownTopicOrPartitionException;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -102,11 +103,11 @@ public class TestLibKafka {
     }
 
     @Test
-    public void testSendMessageInBatch() throws InterruptedException {
+    public void testSendMessageInBatch() {
         String topic = getPrefixedTopic("test-message-topic");
-        createTopic(topic, 5);
-        // Wait a bit so all partition can find a leader
-        Thread.sleep(1000);
+        int partitions = 5;
+        createTopic(topic, partitions);
+        waitForPartitionLeaders(topic, partitions);
         sendMessageInBatch(topic);
         deleteTopic(topic);
     }
@@ -138,6 +139,7 @@ public class TestLibKafka {
         String topic = getPrefixedTopic("test-message-topic");
         int partitions = 5;
         createTopic(topic, partitions);
+        waitForPartitionLeaders(topic, partitions);
         KafkaConsumer<String, String> consumer = new KafkaConsumer<>(getConsumerProperties());
 
         consumer.assign(IntStream.range(0, partitions)
@@ -204,10 +206,10 @@ public class TestLibKafka {
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
                 "org.apache.kafka.common.serialization.StringSerializer");
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, "org.apache.kafka.common.serialization.StringSerializer");
-        // Avoid out of order error during retry when topic is wrongly reported as ready after creation in KRaft mode
+        // Keep retries from reordering records
         props.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION, 1);
-        // default
-        props.put(ProducerConfig.RETRIES_CONFIG, 0); // default
+        // Absorb the retriable NotLeaderOrFollowerException during KRaft leader election right after topic creation
+        props.put(ProducerConfig.RETRIES_CONFIG, Integer.MAX_VALUE);
         props.put(ProducerConfig.ACKS_CONFIG, "1"); // default
         props.put(ProducerConfig.BATCH_SIZE_CONFIG, 16384); // default
         return props;
@@ -256,6 +258,33 @@ public class TestLibKafka {
         } catch (TimeoutException e) {
             throw new RuntimeException("Unable to create topic " + topic + " within the timeout", e);
         }
+    }
+
+    /**
+     * Waits until every partition of the topic has an elected leader. In KRaft mode {@code createTopics} completes
+     * before leaders are elected, so producing right away can fail with {@link NotLeaderOrFollowerException}.
+     */
+    protected void waitForPartitionLeaders(String topic, int partitions) {
+        long deadline = System.currentTimeMillis() + Duration.ofSeconds(30).toMillis();
+        try (Producer<String, String> producer = new KafkaProducer<>(getProducerProperties())) {
+            while (System.currentTimeMillis() < deadline) {
+                try {
+                    List<PartitionInfo> infos = producer.partitionsFor(topic);
+                    if (infos.size() == partitions && infos.stream().allMatch(info -> info.leader() != null)) {
+                        return;
+                    }
+                } catch (UnknownTopicOrPartitionException | NotLeaderOrFollowerException e) {
+                    // metadata not propagated yet right after topic creation, keep polling
+                }
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        fail("Partition leaders not elected for topic " + topic + " within the timeout");
     }
 
     protected void deleteTopic(String topic) {
