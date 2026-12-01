@@ -4,7 +4,7 @@
   <parent>
     <groupId>cloud.docbyte.nuxeo</groupId>
     <artifactId>nuxeo-ecm</artifactId>
-    <version>2026.3.0-SNAPSHOT</version>
+    <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
   <groupId>cloud.docbyte.nuxeo.packages</groupId>
@@ -55,6 +55,7 @@
     <module>nuxeo-tree-snapshot-package</module>
     <module>nuxeo-uidgen-opensearch1-package</module>
     <module>nuxeo-uidgen-sql-package</module>
+    <module>nuxeo-webdav-package</module>
     <module>nuxeo-wopi-package</module>
   </modules>
 

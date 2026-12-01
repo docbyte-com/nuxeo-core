@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2018-2024 Nuxeo (http://nuxeo.com/) and others.
+ * (C) Copyright 2018-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -70,6 +70,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -621,7 +622,7 @@ public class TestNuxeoAuthenticationFilter {
 
         // forceAnonymousLogin is removed
         assertTrue(entity, entity.contains(
-                "window.location = 'http://localhost:8080/core/dummy_login.jsp?requestedUrl=mystart%2Ffoo';"));
+                "window.location = 'http:\\/\\/localhost:8080\\/core\\/dummy_login.jsp?requestedUrl=mystart%2Ffoo';"));
     }
 
     /**
@@ -664,7 +665,8 @@ public class TestNuxeoAuthenticationFilter {
         filter.doFilter(request, response, chain);
 
         checkCachedUser(sessionAttributes, "bob");
-        verify(session).invalidate();
+        // NXP-33531: session ID is rotated on successful authentication
+        verify(request).changeSessionId();
         checkEvents(EVENT_LOGIN_SUCCESS);
     }
 
@@ -706,7 +708,7 @@ public class TestNuxeoAuthenticationFilter {
         writer.flush();
         String entity = out.toString(UTF_8);
         assertTrue(entity, entity.contains(
-                "window.location = 'http://localhost:8080/core/dummy_login.jsp?requestedUrl=mystart%2Ffoo';"));
+                "window.location = 'http:\\/\\/localhost:8080\\/core\\/dummy_login.jsp?requestedUrl=mystart%2Ffoo';"));
 
         // check that start url was saved
         assertEquals("mystart/foo", sessionAttributes.get(START_PAGE_SAVE_KEY));
@@ -782,7 +784,7 @@ public class TestNuxeoAuthenticationFilter {
         // check that the redirect is to our dummy login page (defined in the auth plugin)
         writer.flush();
         String entity = out.toString(UTF_8);
-        assertTrue(entity, entity.contains("window.location = 'http://localhost:8080/core/dummy_login.jsp';"));
+        assertTrue(entity, entity.contains("window.location = 'http:\\/\\/localhost:8080\\/core\\/dummy_login.jsp';"));
     }
 
     /**
@@ -834,8 +836,8 @@ public class TestNuxeoAuthenticationFilter {
         // redirect was called
         verify(response).sendRedirect(eq("http://localhost:8080/core/mystart/foo"));
 
-        // make sure the session was invalidated with a successful authentication
-        verify(session).invalidate();
+        // make sure the session ID was rotated with a successful authentication (NXP-33531)
+        verify(request).changeSessionId();
     }
 
     /**
@@ -896,6 +898,15 @@ public class TestNuxeoAuthenticationFilter {
 
         // redirect was called. home.html is the default LoginScreenHelper startup page
         verify(response).sendRedirect(eq("http://localhost:8080/core/home.html"));
+
+        // NXP-33531: JSESSIONID cookie is cleared with the correct context path
+        var cookieCaptor = ArgumentCaptor.forClass(Cookie.class);
+        verify(response).addCookie(cookieCaptor.capture());
+        var jsessionCookie = cookieCaptor.getValue();
+        assertEquals("JSESSIONID", jsessionCookie.getName());
+        assertEquals(0, jsessionCookie.getMaxAge());
+        assertEquals(CONTEXT, jsessionCookie.getPath());
+        assertTrue(jsessionCookie.isHttpOnly());
     }
 
     protected void initAuthPluginFormLogoutRequest(HttpServletRequest request, HttpSession session,
@@ -1009,8 +1020,8 @@ public class TestNuxeoAuthenticationFilter {
         writer.flush();
         String entity = out.toString(UTF_8);
         String expectedRedirect = URLEncoder.encode("http://localhost:8080//core/mystart/foo?bar=baz", "UTF-8");
-        assertTrue(entity,
-                entity.contains("window.location = 'http://sso.example.com/login?redirect=" + expectedRedirect + "';"));
+        assertTrue(entity, entity.contains(
+                "window.location = 'http:\\/\\/sso.example.com\\/login?redirect=" + expectedRedirect + "';"));
     }
 
     /**
@@ -1134,6 +1145,34 @@ public class TestNuxeoAuthenticationFilter {
         assertEquals(400, assertThrows(NuxeoException.class, () -> filter.checkRequestedURL(request)).getStatusCode());
         when(request.getParameter(eq(REQUESTED_URL))).thenReturn("////yogosha.com");
         assertEquals(400, assertThrows(NuxeoException.class, () -> filter.checkRequestedURL(request)).getStatusCode());
+    }
+
+    // session is invalidated when authentication fails in doAuthenticate (unknown user)
+    @Test
+    @Deploy("org.nuxeo.ecm.platform.web.common.test:OSGI-INF/test-authchain-dummy-form.xml")
+    public void testSessionInvalidatedOnAuthFailure() throws IOException, ServletException {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        mockRequestAttributes(request);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpSession session = mock(HttpSession.class);
+        mockSessionAttributes(session);
+        when(request.getSession(anyBoolean())).thenReturn(session);
+        mockRequestURI(request, "/doesnotmatter", "", "");
+        // credentials pass the plugin check (username == password) but user is unknown to UserManager
+        when(request.getParameter(eq(DUMMY_AUTH_FORM_USERNAME_KEY))).thenReturn("unknown");
+        when(request.getParameter(eq(DUMMY_AUTH_FORM_PASSWORD_KEY))).thenReturn("unknown");
+        // record output
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        @SuppressWarnings("resource")
+        PrintWriter writer = new PrintWriter(new OutputStreamWriter(out, UTF_8), true);
+        when(response.getWriter()).thenReturn(writer);
+
+        filter.doFilter(request, response, chain);
+
+        assertFalse(chain.called);
+        checkEvents("loginFailed");
+        // session was invalidated on auth failure
+        verify(session).invalidate();
     }
 
 }

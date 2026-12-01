@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2024 Nuxeo (http://nuxeo.com/) and others.
+ * (C) Copyright 2024-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ public class OpenSearchResponseTransformer
         }
         // aggregations
         responseBuilder.aggregates(makeAggregates(searchQuery, osSearchResponse.getAggregations()));
-        responseBuilder.missingCapabilities(getMissingCapabilities(searchQuery));
+        responseBuilder.limitations(getLimitations(searchQuery));
         return responseBuilder.build();
     }
 
@@ -122,6 +122,7 @@ public class OpenSearchResponseTransformer
                                   .docId(docId)
                                   .fields(makeFields(searchQuery, source, osHit.getScore()))
                                   .highlights(makeHighlights(osHit))
+                                  .score(Float.isNaN(osHit.getScore()) ? null : (double) osHit.getScore())
                                   .build());
             }
         }

@@ -3,7 +3,7 @@
   <parent>
     <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
     <artifactId>nuxeo-platform-parent</artifactId>
-    <version>2026.3.0-SNAPSHOT</version>
+    <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>nuxeo-platform-test</artifactId>
@@ -12,6 +12,12 @@
 
   <dependencies>
     <!-- compile scope -->
+    <dependency>
+      <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+      <artifactId>nuxeo-runtime-kv</artifactId>
+      <type>test-jar</type>
+      <scope>compile</scope>
+    </dependency>
     <dependency>
       <groupId>cloud.docbyte.nuxeo.runtime</groupId>
       <artifactId>nuxeo-runtime-test</artifactId>
@@ -82,6 +88,12 @@
     <dependency>
       <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-web-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <artifactId>nuxeo-platform-web-common</artifactId>
+      <type>test-jar</type>
+      <scope>compile</scope>
     </dependency>
 
     <dependency>

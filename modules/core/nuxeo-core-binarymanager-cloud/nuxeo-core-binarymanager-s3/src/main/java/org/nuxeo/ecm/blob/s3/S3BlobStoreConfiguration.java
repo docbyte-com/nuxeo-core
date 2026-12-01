@@ -201,7 +201,7 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
      * @deprecated since 2025.0, merged with {@link #MINIMUM_UPLOAD_PART_SIZE_PROPERTY}
      */
     @Deprecated(since = "2025.0")
-    public static final String MULTIPART_COPY_PART_SIZE_PROPERTY = "nuxeo.s3storage.multipart.copy.part.size";
+    public static final String MULTIPART_COPY_PART_SIZE_PROPERTY = "multipart.copy.part.size";
 
     /**
      * The default value for the multipart copy part size.
@@ -219,7 +219,7 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
      * @deprecated since 2025.0, merged with {@link #MULTIPART_UPLOAD_THRESHOLD_PROPERTY}
      */
     @Deprecated(since = "2025.0")
-    public static final String MULTIPART_COPY_THRESHOLD_PROPERTY = "nuxeo.s3storage.multipart.copy.threshold";
+    public static final String MULTIPART_COPY_THRESHOLD_PROPERTY = "multipart.copy.threshold";
 
     /**
      * The default value for the multipart copy threshold.
@@ -237,7 +237,7 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
      *
      * @since 2021.11
      */
-    public static final String MULTIPART_UPLOAD_THRESHOLD_PROPERTY = "nuxeo.s3storage.multipart.upload.threshold";
+    public static final String MULTIPART_UPLOAD_THRESHOLD_PROPERTY = "multipart.upload.threshold";
 
     /**
      * The default value for the multipart upload threshold.
@@ -253,7 +253,7 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
      *
      * @since 2021.11
      */
-    public static final String MINIMUM_UPLOAD_PART_SIZE_PROPERTY = "nuxeo.s3storage.minimum.upload.part.size";
+    public static final String MINIMUM_UPLOAD_PART_SIZE_PROPERTY = "minimum.upload.part.size";
 
     /**
      * The default value for the minimum upload part size.
@@ -269,7 +269,7 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
      *
      * @since 2021.14
      */
-    public static final String TRANSFER_MANAGER_THREAD_POOL_SIZE_PROPERTY = "nuxeo.s3storage.transfer.manager.thread.pool.size";
+    public static final String TRANSFER_MANAGER_THREAD_POOL_SIZE_PROPERTY = "transfer.manager.thread.pool.size";
 
     /**
      * The default value for the transfer manager thread pool size.
@@ -302,6 +302,26 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
             StorageClass.INTELLIGENT_TIERING, StorageClass.GLACIER_IR, StorageClass.STANDARD_IA,
             StorageClass.ONEZONE_IA);
 
+    /**
+     * Boolean property that, when {@code true}, forces blob reads to use the synchronous S3 client instead of the
+     * CRT-based transfer manager.
+     * <p>
+     * For use with S3-compatible gateways that do not support the AWS SDK async S3 clients.
+     *
+     * @since 2025.23
+     */
+    public static final String SYNC_DOWNLOAD_PROPERTY = "syncDownload";
+
+    /**
+     * Boolean property that, when {@code true}, forces blob writes to use the synchronous S3 client instead of the
+     * CRT-based transfer manager.
+     * <p>
+     * For use with S3-compatible gateways that do not support the AWS SDK async S3 clients. Maximum object size: 5 GB.
+     *
+     * @since 2025.23
+     */
+    public static final String SYNC_UPLOAD_PROPERTY = "syncUpload";
+
     public final CloudFrontConfiguration cloudFront;
 
     public S3Client amazonS3;
@@ -321,6 +341,18 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
     protected boolean useClientSideEncryption;
 
     public final boolean metadataAddUsername;
+
+    /**
+     * @since 2025.23
+     * @see #SYNC_DOWNLOAD_PROPERTY
+     */
+    public final boolean syncDownload;
+
+    /**
+     * @since 2025.23
+     * @see #SYNC_UPLOAD_PROPERTY
+     */
+    public final boolean syncUpload;
 
     /**
      * Is Object Lock feature enabled at s3 level.
@@ -424,6 +456,8 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
         region = getBucketRegion();
         endpointOverride = initEnpoint();
         metadataAddUsername = getBooleanProperty(METADATA_ADD_USERNAME_PROPERTY);
+        syncDownload = getBooleanProperty(SYNC_DOWNLOAD_PROPERTY);
+        syncUpload = getBooleanProperty(SYNC_UPLOAD_PROPERTY);
         maxErrorRetry = getIntProperty(CONNECTION_RETRY_PROPERTY);
         userAgentPrefix = getProperty(USER_AGENT_PREFIX_PROPERTY);
         userAgentSuffix = getProperty(USER_AGENT_SUFFIX_PROPERTY);
@@ -711,7 +745,8 @@ public class S3BlobStoreConfiguration extends CloudBlobStoreConfiguration {
             }
         }
         // nuxeo.conf property
-        return getLongProperty(MULTIPART_COPY_PART_SIZE_PROPERTY, MULTIPART_COPY_PART_SIZE_DEFAULT);
+        return getLongProperty(SYSTEM_PROPERTY_PREFIX + "." + MULTIPART_COPY_PART_SIZE_PROPERTY,
+                MULTIPART_COPY_PART_SIZE_DEFAULT);
     }
 
     /**

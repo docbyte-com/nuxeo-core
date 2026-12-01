@@ -104,6 +104,31 @@ S3 parameters (except `nuxeo.core.binarymanager`) are mandatory, additionally Cl
 - `nuxeo.s3storage.cloudfront.protocol`: the prefered protocol (default `HTTPS`)
 - `nuxeo.s3storage.cloudfront.fix.encoding`: Enable a workaround to fix an error on CloudFront side (default `false`)
 
+## Digest Configuration
+
+- `nuxeo.s3storage.digest` : the digest algorithm used for blob keys (default `MD5`). Supported values include `MD5`, `SHA-1`, `SHA-256`.
+
+- `nuxeo.s3storage.digestAsync` : if `true`, digest computation is done asynchronously after the blob is stored (default `false`). Required when blobs are uploaded directly to S3 (direct upload) and digest needs to be computed server-side.
+
+- `nuxeo.s3storage.digest.maxSize` : maximum blob size for digest-based keys. Blobs larger than this threshold are stored with a UUIDv7 key instead of computing a content digest. Accepts byte size values like `5g`, `500m`, `1024k`. Default is disabled (all blobs get a digest key).
+
+  When enabled:
+  - Blobs at or below the threshold get a content-based digest key (e.g., MD5) with deduplication.
+  - Blobs above the threshold get a unique UUIDv7 key — no digest computation, no deduplication.
+  - Both key formats coexist transparently. Existing digest-keyed blobs remain valid.
+  - This is useful for very large files (50 GB+) where digest computation can exceed Kafka `max.poll.interval.ms`.
+  - Note: with SSE-KMS encryption, S3 ETags are opaque and cannot be used as digests, making this threshold approach the recommended solution for large files.
+
+## Synchronous I/O Configuration
+
+By default, the addon uses the AWS CRT-based S3 transfer manager for both downloads and uploads. The transfer manager exposes an **asynchronous** API on top of `S3AsyncClient` and internally issues parallel range GETs and parallel multipart uploads, yielding significant throughput gains on AWS S3. This is the recommended setting for AWS S3 deployments.
+
+Against some S3-compatible gateways, the CRT-based async client has been observed to hang — on downloads with some gateways, on uploads with others. (The AWS SDK's other async transport, the Netty-based client, has shown similar issues, notably on uploads; this addon does not use it.) When the CRT client misbehaves, you can force one or both directions of I/O onto the **synchronous** Apache HTTP client (`S3Client` with `ApacheHttpClient`), which issues one blocking request per operation and bypasses the async transports entirely. The two properties below are independent — enable each one only when needed.
+
+- `nuxeo.s3storage.syncDownload` : if `true`, downloads use the synchronous Apache HTTP client instead of the CRT-based transfer manager (default `false`).
+
+- `nuxeo.s3storage.syncUpload` : if `true`, uploads use the synchronous Apache HTTP client instead of the CRT-based transfer manager (default `false`). The synchronous client uses a single `PutObject` request and is therefore limited to objects of 5 GiB or less; larger blobs are rejected up-front with a `NuxeoException` before any S3 traffic.
+
 ## Building
 
 ```shell
@@ -130,7 +155,6 @@ mvn test \
   -nsu \
   -Dnuxeo.test.s3storage.bucket=nuxeo-platform-unit-tests \
   -Dnuxeo.test.s3storage.transient.bucket=nuxeo-platform-unit-tests-transient \
-  -Dnuxeo.test.s3storage.policy.bucket=nuxeo-platform-unit-tests-policy \
   -Dnuxeo.test.s3storage.bucket_prefix=BUCKET_PREFIX \
   -Dnuxeo.test.s3storage.provider.test.bucket_prefix=TEST_BLOB_PROVIDER_PREFIX \
   -Dnuxeo.test.s3storage.provider.other.bucket_prefix=OTHER_BLOB_PROVIDER_PREFIX

@@ -4,7 +4,7 @@
   <parent>
     <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
     <artifactId>nuxeo-platform-parent</artifactId>
-    <version>2026.3.0-SNAPSHOT</version>
+    <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>nuxeo-platform-oauth1</artifactId>
@@ -48,6 +48,11 @@
       <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-features-test</artifactId>
       <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <artifactId>nuxeo-platform-web-common</artifactId>
+      <type>test-jar</type>
     </dependency>
 
     <dependency>
