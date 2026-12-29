@@ -70,7 +70,7 @@
         <delete dir="${tomcat}/webapps/examples" />
         <!-- install Nuxeo-specific files -->
         <copy tofile="${tomcat}/bin/nuxeo-launcher.jar">
-            <artifact:file key="cloud.docbyte.nuxeo:nuxeo-launcher:::jar-with-dependencies" />
+            <artifact:file key="com.docbyte.nuxeo:nuxeo-launcher:::jar-with-dependencies" />
         </copy>
         <copy todir="${tomcat}">
             <fileset dir="src/main/resources/tomcat" />
@@ -88,7 +88,7 @@
 
         <!-- Nuxeo Server NXR -->
         <unzip dest="${distribution.dir}/nxserver">
-            <artifact:file key="cloud.docbyte.nuxeo.ecm.distribution:nuxeo-nxr-server:${maven.project.version}:zip" />
+            <artifact:file key="com.docbyte.nuxeo.ecm.distribution:nuxeo-nxr-server:${maven.project.version}:zip" />
         </unzip>
         <!-- Move container libraries to their correct location -->
         <mkdir dir="${distribution.dir}/lib" />
@@ -125,19 +125,19 @@
             <artifact:set excludeRoots="true">
                 <includes>
                     <artifact groupId="org.nuxeo*" scope="" />
-                    <artifact groupId="cloud.docbyte.nuxeo*" scope="" />
+                    <artifact groupId="com.docbyte.nuxeo*" scope="" />
                 </includes>
                 <excludes>
                     <artifact groupId="org.nuxeo.lib*" />
-                    <artifact groupId="cloud.docbyte.nuxeo.lib*" />
+                    <artifact groupId="com.docbyte.nuxeo.lib*" />
                 </excludes>
             </artifact:set>
         </copy>
         <copy todir="${distribution.dir}/nxserver/lib" overwrite="true">
             <artifact:set>
                 <includes>
-                    <artifact groupId="!cloud.docbyte.nuxeo*" scope="" />
-                    <artifact groupId="cloud.docbyte.nuxeo.lib*" scope="" />
+                    <artifact groupId="!com.docbyte.nuxeo*" scope="" />
+                    <artifact groupId="com.docbyte.nuxeo.lib*" scope="" />
                 </includes>
             </artifact:set>
         </copy>
@@ -145,7 +145,7 @@
             <artifact:set>
                 <includes>
                     <artifact groupId="org.nuxeo.lib*" scope="" />
-                    <artifact groupId="cloud.docbyte.nuxeo.lib*" scope="" />
+                    <artifact groupId="com.docbyte.nuxeo.lib*" scope="" />
                 </includes>
             </artifact:set>
         </copy>

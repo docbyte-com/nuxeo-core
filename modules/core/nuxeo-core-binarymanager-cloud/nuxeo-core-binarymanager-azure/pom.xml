@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+    <groupId>com.docbyte.nuxeo.ecm.core</groupId>
     <artifactId>nuxeo-core-binarymanager-cloud</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
     <relativePath>../pom.xml</relativePath>
@@ -31,23 +31,23 @@
 
     <!-- Nuxeo dependencies -->
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.common</groupId>
+      <groupId>com.docbyte.nuxeo.common</groupId>
       <artifactId>nuxeo-common</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+      <groupId>com.docbyte.nuxeo.runtime</groupId>
       <artifactId>nuxeo-runtime</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-binarymanager-common</artifactId>
     </dependency>
     <dependency>
-        <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+        <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-io</artifactId>
     </dependency>
 
@@ -59,40 +59,40 @@
 
     <!-- Nuxeo test libraries -->
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-api</artifactId>
       <type>test-jar</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-binarymanager-common</artifactId>
       <type>test-jar</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-test</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-test</artifactId>
       <type>test-jar</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-imaging-core</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-imaging-test</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.automation</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.automation</groupId>
       <artifactId>nuxeo-automation-core</artifactId>
       <type>test-jar</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-tag</artifactId>
       <scope>test</scope>
     </dependency>

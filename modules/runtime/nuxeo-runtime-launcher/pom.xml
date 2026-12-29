@@ -2,12 +2,12 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+    <groupId>com.docbyte.nuxeo.runtime</groupId>
     <artifactId>nuxeo-runtime-parent</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
-  <groupId>cloud.docbyte.nuxeo.lib.runtime</groupId>
+  <groupId>com.docbyte.nuxeo.lib.runtime</groupId>
   <artifactId>nuxeo-runtime-launcher</artifactId>
   <name>Nuxeo Runtime Launcher</name>
   <description>A Java Application Launcher that enables the target application to change it's root class loader</description>

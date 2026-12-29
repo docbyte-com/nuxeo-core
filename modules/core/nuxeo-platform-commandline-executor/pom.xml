@@ -2,12 +2,12 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+    <groupId>com.docbyte.nuxeo.ecm.core</groupId>
     <artifactId>nuxeo-core-parent</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
-  <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+  <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
   <artifactId>nuxeo-platform-commandline-executor</artifactId>
   <name>Nuxeo CommandLine executor service</name>
   <description>
@@ -27,21 +27,21 @@
 
     <!-- Nuxeo dependencies -->
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.common</groupId>
+      <groupId>com.docbyte.nuxeo.common</groupId>
       <artifactId>nuxeo-common</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+      <groupId>com.docbyte.nuxeo.runtime</groupId>
       <artifactId>nuxeo-runtime</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+      <groupId>com.docbyte.nuxeo.runtime</groupId>
       <artifactId>nuxeo-runtime-jtajca</artifactId>
     </dependency>
 
     <!-- Nuxeo test libraries -->
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+      <groupId>com.docbyte.nuxeo.runtime</groupId>
       <artifactId>nuxeo-runtime-datasource</artifactId>
       <scope>test</scope>
     </dependency>

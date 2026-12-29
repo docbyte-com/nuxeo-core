@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+    <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
     <artifactId>nuxeo-user-preferences-parent</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
@@ -12,23 +12,23 @@
   <dependencies>
     <!-- Nuxeo dependencies -->
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-api</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-bulk</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-usermanager</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-htmlsanitizer</artifactId>
     </dependency>
   </dependencies>
