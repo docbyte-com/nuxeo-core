@@ -5411,11 +5411,11 @@
               <groups>
                 <group>
                   <title>Nuxeo Common Packages</title>
-                  <packages>>com.docbyte.nuxeo.common:>com.docbyte.nuxeo.common.*</packages>
+                  <packages>org.nuxeo.common:org.nuxeo.common.*</packages>
                 </group>
                 <group>
                   <title>Nuxeo Runtime Packages</title>
-                  <packages>com.docbyte.nuxeo.runtime:org.nuxeo.runtime.*:org.nuxeo.osgi</packages>
+                  <packages>org.nuxeo.runtime:org.nuxeo.runtime.*:org.nuxeo.osgi</packages>
                 </group>
                 <group>
                   <title>Nuxeo Core Packages</title>
