@@ -23,7 +23,7 @@
 
     <!-- Base distribution NXR -->
     <copy todir="${outdir}">
-      <artifact:file key="cloud.docbyte.nuxeo.ecm.distribution:nuxeo-nxr-server::zip" />
+      <artifact:file key="com.docbyte.nuxeo.ecm.distribution:nuxeo-nxr-server::zip" />
     </copy>
 
     <!-- Nuxeo bundles -->
@@ -31,15 +31,15 @@
       <artifact:set>
         <includes>
           <artifact groupId="org.nuxeo*" />
-          <artifact groupId="cloud.docbyte.nuxeo*" />
+          <artifact groupId="com.docbyte.nuxeo*" />
         </includes>
         <excludes>
           <artifact groupId="org.nuxeo.build*" />
-          <artifact groupId="cloud.docbyte.nuxeo.build*" />
+          <artifact groupId="com.docbyte.nuxeo.build*" />
           <artifact groupId="org.nuxeo.lib*" />
-          <artifact groupId="cloud.docbyte.nuxeo.lib*" />
+          <artifact groupId="com.docbyte.nuxeo.lib*" />
           <artifact groupId="org.nuxeo.packages*" />
-          <artifact groupId="cloud.docbyte.nuxeo.packages*" />
+          <artifact groupId="com.docbyte.nuxeo.packages*" />
           <artifact scope="test" />
           <artifact scope="provided" />
           <artifact type="pom" />
@@ -51,9 +51,9 @@
       <artifact:set>
         <includes>
           <artifact groupId="!org.nuxeo*" />
-          <artifact groupId="!cloud.docbyte.nuxeo*" />
+          <artifact groupId="!com.docbyte.nuxeo*" />
           <artifact groupId="org.nuxeo.lib*" />
-          <artifact groupId="cloud.docbyte.nuxeo.lib*" />
+          <artifact groupId="com.docbyte.nuxeo.lib*" />
         </includes>
         <excludes>
           <artifact scope="test" />

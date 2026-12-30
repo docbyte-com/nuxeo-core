@@ -2,30 +2,30 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.ecm.login</groupId>
+    <groupId>com.docbyte.nuxeo.ecm.login</groupId>
     <artifactId>nuxeo-platform-login-parent</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
-  <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+  <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
   <artifactId>nuxeo-platform-login-cas2</artifactId>
   <name>Nuxeo Login Module for CAS2</name>
 
   <dependencies>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-api</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-event</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-api</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-web-common</artifactId>
     </dependency>
 
@@ -39,16 +39,16 @@
     </dependency>
 
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.runtime</groupId>
+      <groupId>com.docbyte.nuxeo.runtime</groupId>
       <artifactId>nuxeo-runtime-test</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-usermanager</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-web-common</artifactId>
       <type>test-jar</type>
     </dependency>

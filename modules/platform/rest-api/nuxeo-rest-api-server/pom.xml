@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+    <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
     <artifactId>nuxeo-rest-api-parent</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
@@ -27,51 +27,51 @@
 
     <!-- Nuxeo dependencies -->
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-mimetype</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.core</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.core</groupId>
       <artifactId>nuxeo-core-search</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.automation</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.automation</groupId>
       <artifactId>nuxeo-automation-server</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.automation</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.automation</groupId>
       <artifactId>nuxeo-automation-features</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-admin-center-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-collections-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-oauth</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-rendition-api</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-platform-rendition-core</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-rest-api-io</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-thumbnail</artifactId>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.ecm.platform</groupId>
+      <groupId>com.docbyte.nuxeo.ecm.platform</groupId>
       <artifactId>nuxeo-user-preferences-api</artifactId>
     </dependency>
 

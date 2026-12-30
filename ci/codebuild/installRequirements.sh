@@ -42,11 +42,15 @@ sudo make && sudo make install
 
 identify -version
 
-curl -f -L https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.59.tar.gz/download | tar -C /opt -xzv
-cd /opt/Image-ExifTool-13.59/
-
-perl Makefile.PL
-sudo make install
+# ExifTool from CPAN: SourceForge and exiftool.org drop older versions (13.59 now gives a 404), CPAN keeps them.
+# A failed install stops the build here, not an hour later in the binary-metadata tests.
+EXIFTOOL_VERSION=13.55
+curl -f -L https://cpan.metacpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-${EXIFTOOL_VERSION}.tar.gz | tar -C /opt -xz \
+  && cd /opt/Image-ExifTool-${EXIFTOOL_VERSION}/ \
+  && perl Makefile.PL \
+  && sudo make install \
+  && exiftool -ver \
+  || { echo "ExifTool ${EXIFTOOL_VERSION} did not install" >&2; return 1 2>/dev/null || exit 1; }
 
 docker-compose --version
 

@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo.docker</groupId>
+    <groupId>com.docbyte.nuxeo.docker</groupId>
     <artifactId>nuxeo-docker-images</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
@@ -19,22 +19,22 @@
 
   <dependencies>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.packages</groupId>
+      <groupId>com.docbyte.nuxeo.packages</groupId>
       <artifactId>nuxeo-amazon-s3-package</artifactId>
       <type>zip</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.packages</groupId>
+      <groupId>com.docbyte.nuxeo.packages</groupId>
       <artifactId>nuxeo-audit-opensearch1-package</artifactId>
       <type>zip</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.packages</groupId>
+      <groupId>com.docbyte.nuxeo.packages</groupId>
       <artifactId>nuxeo-importer-package</artifactId>
       <type>zip</type>
     </dependency>
     <dependency>
-      <groupId>cloud.docbyte.nuxeo.packages</groupId>
+      <groupId>com.docbyte.nuxeo.packages</groupId>
       <artifactId>nuxeo-search-client-opensearch1-package</artifactId>
       <type>zip</type>
     </dependency>
@@ -52,7 +52,7 @@
               <goal>copy-dependencies</goal>
             </goals>
             <configuration>
-              <includeGroupIds>cloud.docbyte.nuxeo.packages</includeGroupIds>
+              <includeGroupIds>com.docbyte.nuxeo.packages</includeGroupIds>
               <outputDirectory>${project.build.directory}/packages</outputDirectory>
               <overWriteIfNewer>true</overWriteIfNewer>
             </configuration>

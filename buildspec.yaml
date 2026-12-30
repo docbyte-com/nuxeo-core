@@ -38,7 +38,7 @@ phases:
       - |
         MAVEN_PROFILES="release,distrib,docker"
         MAVEN_EXTRA_ARGS=""
-        MAVEN_EXCLUDED_PROJECTS="!cloud.docbyte.nuxeo.docker:nuxeo-benchmark-docker-image"
+        MAVEN_EXCLUDED_PROJECTS="!com.docbyte.nuxeo.docker:nuxeo-benchmark-docker-image"
         PUBLISH_DOCKER_IMAGE=true
         if [[ "$BUILD_TYPE" == "release" ]]; then
           # A release tag is cut from a release branch commit that already passed its PR and branch builds

@@ -4,12 +4,12 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>cloud.docbyte.nuxeo</groupId>
+    <groupId>com.docbyte.nuxeo</groupId>
     <artifactId>nuxeo-ecm</artifactId>
     <version>2027.1.0-SNAPSHOT</version>
   </parent>
 
-  <groupId>cloud.docbyte.nuxeo.docker</groupId>
+  <groupId>com.docbyte.nuxeo.docker</groupId>
   <artifactId>nuxeo-docker-images</artifactId>
   <name>Nuxeo Docker Images</name>
   <packaging>pom</packaging>

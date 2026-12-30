@@ -568,7 +568,7 @@ public class MongoDBSession extends BaseSession {
      *
      * @return the MongoDB collection
      */
-    protected MongoCollection<Document> getCollection() {
+    public MongoCollection<Document> getCollection() {
         return getDirectory().getCollection();
     }
 
