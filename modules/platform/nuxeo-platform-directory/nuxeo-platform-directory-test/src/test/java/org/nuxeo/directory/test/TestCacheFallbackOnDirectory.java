@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2017-2024 Nuxeo (http://nuxeo.com/) and others.
+ * (C) Copyright 2017-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,8 @@ package org.nuxeo.directory.test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.nuxeo.ecm.core.cache.CacheDescriptor.OPTION_MAX_SIZE;
+
+import java.time.Duration;
 
 import jakarta.inject.Inject;
 
@@ -61,6 +63,11 @@ public class TestCacheFallbackOnDirectory {
     @Inject
     protected CacheService cacheService;
 
+    /**
+     * @deprecated since 2027.0, uses the deprecated {@link CacheDescriptor#getTTL()}; see
+     *             {@link #testGetFromCacheTTLAsDuration()} for the {@link java.time.Duration}-based equivalent
+     */
+    @Deprecated(since = "2027.0", forRemoval = true)
     @Test
     public void testGetFromCache() {
 
@@ -116,5 +123,19 @@ public class TestCacheFallbackOnDirectory {
             assertEquals(baseHitsCount + 2, hitsCounter.getCount());
             assertEquals(baseMissesCount + 2, missesCounter.getCount());
         }
+    }
+
+    /**
+     * @since 2027.0
+     */
+    @Test
+    public void testGetFromCacheTTLAsDuration() {
+        Directory dir = directoryService.getDirectory("userDirectory");
+
+        CacheDescriptor desc = ((CacheServiceImpl) cacheService).getCacheDescriptor("cache-" + dir.getName());
+        assertEquals(Duration.ofMinutes(5), desc.getTTLAsDuration());
+
+        desc = ((CacheServiceImpl) cacheService).getCacheDescriptor("cacheWithoutReference-" + dir.getName());
+        assertEquals(Duration.ofMinutes(5), desc.getTTLAsDuration());
     }
 }

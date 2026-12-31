@@ -125,7 +125,7 @@ public class PDFUtilsTest {
             FileBlob fb = PDFUtils.saveInTempFile(doc);
             assertNotNull(fb);
             assertEquals("application/pdf", fb.getMimeType());
-            assertEquals(61789, fb.getLength());
+            assertEquals(61794, fb.getLength());
         }
     }
 

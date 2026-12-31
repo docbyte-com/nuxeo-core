@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2014 Nuxeo SA (http://nuxeo.com/) and others.
+ * (C) Copyright 2014-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  *
  * Contributors:
  *     Maxime Hilaire
- *
  */
 package org.nuxeo.ecm.core.cache;
 
@@ -28,11 +27,16 @@ public abstract class AbstractCache implements CacheManagement {
 
     protected final String name;
 
+    /**
+     * @deprecated since 2025.25, without replacement; this field truncates the TTL to whole minutes (a sub-minute TTL
+     *             is rounded down to {@code 0}), use {@link CacheDescriptor#getTTLAsDuration()} instead
+     */
+    @Deprecated(since = "2025.25", forRemoval = true)
     public final long ttl;
 
     protected AbstractCache(CacheDescriptor desc) {
         name = desc.name;
-        ttl = desc.getTTL();
+        ttl = desc.getTTLAsDuration().toMinutes();
     }
 
     @Override

@@ -59,6 +59,9 @@ public class TestSearchObject extends ManagementBaseTest {
 
     public static final String GET_ALL_DOCUMENTS_QUERY = "SELECT * from Document";
 
+    /** Safety margin over the 200ms default of {@code thread_pool.estimated_time_interval}. */
+    protected static final Duration TOMBSTONE_COLLECTION_WAIT = Duration.ofSeconds(1);
+
     @Inject
     protected CoreSession coreSession;
 
@@ -173,6 +176,61 @@ public class TestSearchObject extends ManagementBaseTest {
                   .addQueryParameter("index", "enhanced")
                   .executeAndConsume(new JsonNodeHandler(), node -> verifyIndexingResponse(node, 2));
 
+    }
+
+    @Test
+    public void shouldDeleteFromIndexByNXQLQuery() {
+        assumeTrue("Only for implementation that can init index", coreSearchFeature.dropAndInitIndex());
+
+        long initialDocCount = coreSession.query(GET_ALL_DOCUMENTS_QUERY).totalSize();
+        // Create and index documents (folder + 2 files)
+        createDocuments();
+        httpClient.buildPostRequest("/management/search/reindex")
+                  .executeAndConsume(new JsonNodeHandler(), node -> verifyIndexingResponse(node, 3 + initialDocCount));
+
+        String query = "SELECT * FROM Document WHERE dc:title LIKE 'Title of my-file%'";
+        // The 2 files are indexed
+        assertEquals(2, countIndexed(query));
+
+        // Delete the 2 files from the index, leaving them in the repository
+        httpClient.buildDeleteRequest("/management/search/index")
+                  .addQueryParameter("query", query)
+                  .executeAndConsume(new JsonNodeHandler(), node -> verifyIndexingResponse(node, 1 + initialDocCount));
+        assertEquals(0, countIndexed(query));
+
+        waitForTombstoneCollection();
+
+        // Reindexing the same query restores them
+        httpClient.buildPostRequest("/management/search/reindex")
+                  .addQueryParameter("query", query)
+                  .executeAndConsume(new JsonNodeHandler(), node -> verifyIndexingResponse(node, 3 + initialDocCount));
+        assertEquals(2, countIndexed(query));
+    }
+
+    protected long countIndexed(String nxql) {
+        forceRefresh();
+        return searchService.search(SearchQuery.builder(nxql, coreSession).build()).getHitsCount();
+    }
+
+    /**
+     * Waits until the search engine can collect the tombstones left by an index delete, otherwise they reject the
+     * upsert of a following reindex as stale. With {@code index.gc_deletes=0s} the wait is bounded by the cached clock
+     * granularity, {@code thread_pool.estimated_time_interval} (200ms by default). No API forces the collection.
+     */
+    protected void waitForTombstoneCollection() {
+        try {
+            Thread.sleep(TOMBSTONE_COLLECTION_WAIT.toMillis());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Test
+    public void shouldFailDeleteFromIndexWithoutQuery() {
+        httpClient.buildDeleteRequest("/management/search/index")
+                  .executeAndConsume(new HttpStatusCodeHandler(),
+                          status -> assertEquals(SC_BAD_REQUEST, status.intValue()));
     }
 
     @Test

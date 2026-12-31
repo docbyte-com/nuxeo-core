@@ -1648,7 +1648,9 @@ public class PersistenceContext {
                     || key.equals(Model.MAIN_BASE_VERSION_KEY) || key.equals(Model.MAIN_IS_VERSION_KEY)
                     || key.equals(Model.MAIN_IS_RECORD_KEY) || key.equals(Model.MAIN_IS_FLEXIBLE_RECORD_KEY)
                     || key.equals(Model.MAIN_RETAINED_PROPS_KEY) || key.equals(Model.MAIN_RETAIN_UNTIL_KEY)
-                    || key.equals(Model.MAIN_HAS_LEGAL_HOLD_KEY)) {
+                    || key.equals(Model.MAIN_HAS_LEGAL_HOLD_KEY)
+                    // keep the live doc's higher token: a restore is a new revision, not a counter revert
+                    || key.equals(Model.MAIN_SYS_CHANGE_TOKEN_KEY)) {
                 continue;
             }
             overwriteRow.putNew(key, versionHier.get(key));

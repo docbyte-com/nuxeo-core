@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2014 Nuxeo SA (http://nuxeo.com/) and others.
+ * (C) Copyright 2014-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  *
  * Contributors:
  *     Maxime Hilaire
- *
  */
 package org.nuxeo.ecm.core.cache;
 
@@ -26,7 +25,6 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import org.apache.logging.log4j.LogManager;
@@ -53,7 +51,7 @@ public class InMemoryCacheImpl extends AbstractCache {
     public InMemoryCacheImpl(CacheDescriptor desc) {
         super(desc);
         CacheBuilder<Object, Object> builder = CacheBuilder.newBuilder();
-        builder = builder.expireAfterWrite(desc.getTTL(), TimeUnit.MINUTES);
+        builder = builder.expireAfterWrite(desc.getTTLAsDuration());
         Map<String, String> options = desc.options;
         if (options.containsKey(OPTION_CONCURRENCY_LEVEL)) {
             builder = builder.concurrencyLevel(Integer.parseInt(options.get(OPTION_CONCURRENCY_LEVEL)));

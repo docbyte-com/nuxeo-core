@@ -24,14 +24,17 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.nuxeo.ecm.core.search.SearchClient.Capability.INDEXING;
+import static org.nuxeo.lib.stream.computation.log.ComputationRunner.NUXEO_METRICS_REGISTRY_NAME;
 
 import jakarta.inject.Inject;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.nuxeo.ecm.core.search.BulkIndexingRequest;
+import org.nuxeo.ecm.core.search.BulkIndexingResponse;
 import org.nuxeo.ecm.core.search.IndexingRequest;
 import org.nuxeo.ecm.core.search.SearchClient;
+import org.nuxeo.ecm.core.search.SearchIndex;
 import org.nuxeo.ecm.core.search.SearchIndexingService;
 import org.nuxeo.ecm.core.search.SearchService;
 import org.nuxeo.runtime.test.runner.Features;
@@ -39,6 +42,9 @@ import org.nuxeo.runtime.test.runner.FeaturesRunner;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import io.dropwizard.metrics5.MetricName;
+import io.dropwizard.metrics5.SharedMetricRegistries;
 
 /**
  * @since 2025.0
@@ -93,10 +99,51 @@ public class TestOpenSearchSearchClient {
         assertNull(client.getDocument(searchIndex.index(), "bar"));
     }
 
+    @Test
+    public void testExternalGteVersioning() {
+        var searchIndex = service.getSearchIndex(service.getDefaultIndexName());
+        SearchClient client = indexingService.getClient(searchIndex.client());
+        long base = IndexingRequest.VERSION_BASE;
+
+        // index revision N
+        indexVersioned(client, searchIndex, "rev", "revision N", base + 2);
+        assertTrue(client.getDocument(searchIndex.index(), "rev").contains("revision N"));
+
+        // a stale revision N-1 arriving later is rejected: payload stays at N, and the rejection is counted
+        long conflictsBefore = versionConflictCount();
+        BulkIndexingResponse response = indexVersioned(client, searchIndex, "rev", "revision N-1", base + 1);
+        assertTrue("stale N-1 must not overwrite N",
+                client.getDocument(searchIndex.index(), "rev").contains("revision N"));
+        assertEquals(conflictsBefore + 1, versionConflictCount());
+        // the stale 409 is a no-op, not a bulk failure
+        assertFalse("version conflict must be excluded from bulk failures", response.hasFailure());
+
+        // an equal revision N overwrites (external_gte accepts equal), so a same-token reindex still applies
+        indexVersioned(client, searchIndex, "rev", "revision N again", base + 2);
+        assertTrue("equal revision N must overwrite (external_gte)",
+                client.getDocument(searchIndex.index(), "rev").contains("revision N again"));
+    }
+
+    protected BulkIndexingResponse indexVersioned(SearchClient client, SearchIndex searchIndex, String id, String title,
+            long version) {
+        ObjectNode node = MAPPER.createObjectNode();
+        node.put("id", id);
+        node.put("title", title);
+        var requestBuilder = BulkIndexingRequest.buildRequest(true);
+        requestBuilder.add(IndexingRequest.upsertWithSourceAndVersion(id, node.toString(), version));
+        return client.indexDocuments(requestBuilder.build(searchIndex));
+    }
+
     protected IndexingRequest createRequest(String id, String title) {
         ObjectNode node = MAPPER.createObjectNode();
         node.put("id", id);
         node.put("title", title);
         return IndexingRequest.upsertWithSource(id, node.toString());
+    }
+
+    protected long versionConflictCount() {
+        return SharedMetricRegistries.getOrCreate(NUXEO_METRICS_REGISTRY_NAME)
+                                     .counter(MetricName.build("nuxeo.search.indexing.versionConflict"))
+                                     .getCount();
     }
 }

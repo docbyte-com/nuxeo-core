@@ -18,8 +18,10 @@
  */
 package org.nuxeo.ecm.core.search.client.opensearch1;
 
+import static jakarta.servlet.http.HttpServletResponse.SC_CONFLICT;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 import static org.nuxeo.ecm.core.search.client.opensearch1.OpenSearchQueryTransformer.getKeepAlive;
+import static org.nuxeo.lib.stream.computation.log.ComputationRunner.NUXEO_METRICS_REGISTRY_NAME;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -58,6 +60,10 @@ import org.opensearch.index.query.QueryBuilders;
 import org.opensearch.search.SearchHit;
 import org.opensearch.search.builder.SearchSourceBuilder;
 
+import io.dropwizard.metrics5.Counter;
+import io.dropwizard.metrics5.MetricName;
+import io.dropwizard.metrics5.SharedMetricRegistries;
+
 /**
  * @since 2025.0
  */
@@ -74,6 +80,16 @@ public class OpenSearchSearchClient extends AbstractSearchClient {
     protected final Map<String, String> indexes;
 
     protected final OpenSearchQueryTransformer queryTransformer;
+
+    /**
+     * Counts index operations rejected by {@code external_gte} versioning as strictly-older revisions. A non-zero and
+     * growing count during an explicit reindex signals that documents are stuck out of the index behind a higher stored
+     * {@code _version} (e.g. after restoring the repository from a backup while keeping the index).
+     *
+     * @since 2025.25
+     */
+    protected final Counter versionConflictCounter = SharedMetricRegistries.getOrCreate(
+            NUXEO_METRICS_REGISTRY_NAME).counter(MetricName.build("nuxeo.search.indexing.versionConflict"));
 
     public OpenSearchSearchClient(OpenSearchSearchClientDescriptor descriptor,
             Map<String, OpenSearchHintQueryBuilder> hints) {
@@ -122,8 +138,10 @@ public class OpenSearchSearchClient extends AbstractSearchClient {
         int count = 0;
         for (IndexingRequest item : request.getRequests()) {
             if (item.isDelete()) {
-                bulkRequest.add(new DeleteRequest(indexName, item.getDocumentId()).versionType(VersionType.EXTERNAL)
-                                                                                  .version(request.getVersion()));
+                // No external version on delete: it is a removal with no revision-monotonic token to carry, and a
+                // versioned delete would be rejected by the higher token-based _version of the last upsert. A
+                // concurrent stale upsert may re-create a ghost, harmless as results are loaded from the repository.
+                bulkRequest.add(new DeleteRequest(indexName, item.getDocumentId()));
                 if (item.isDeleteRecursive()) {
                     // recurse delete are processed first before bulk index/delete command
                     var query = QueryBuilders.constantScoreQuery(
@@ -138,9 +156,12 @@ public class OpenSearchSearchClient extends AbstractSearchClient {
                     // TODO: Could be filter in SearchService#indexDocuments or reported as such in the response
                     log.debug("No json source, skipping indexing command: {}", item);
                 } else {
+                    // external_gte: reject only strictly older revisions, accept an equal token version so a
+                    // same-revision reindex (path/ancestor denormalization does not bump the token) still overwrites.
+                    long version = item.hasVersion() ? item.getVersion() : request.getVersion();
                     bulkRequest.add(new IndexRequest(indexName).id(item.getDocumentId())
-                                                               .versionType(VersionType.EXTERNAL)
-                                                               .version(request.getVersion())
+                                                               .versionType(VersionType.EXTERNAL_GTE)
+                                                               .version(version)
                                                                .source(source, XContentType.JSON));
                     count++;
                 }
@@ -156,7 +177,15 @@ public class OpenSearchSearchClient extends AbstractSearchClient {
                 var bulkResponse = client.bulk(bulkRequest);
                 bulkResponse.forEach(item -> {
                     if (item.isFailed()) {
-                        responseBuilder.addFailure(item.getId(), item.getFailureMessage());
+                        if (item.status().getStatus() == SC_CONFLICT) {
+                            // external_gte rejected a strictly-older revision: expected stale no-op, not a failure.
+                            // The failure message carries both the current and provided versions.
+                            versionConflictCounter.inc();
+                            log.warn("Stale indexing no-op (version conflict) for doc: {} on index: {}, reason: {}",
+                                    item.getId(), indexName, item.getFailureMessage());
+                        } else {
+                            responseBuilder.addFailure(item.getId(), item.getFailureMessage());
+                        }
                     }
                 });
             } catch (RuntimeServiceException e) {
