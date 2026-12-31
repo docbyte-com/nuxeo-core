@@ -82,6 +82,9 @@ security, so that a later merge can remove it once upstream has caught up.
 mvn install -DskipTests -T6 -Pdistrib
 ```
 
+If a package fails with `Path component should be '/'`, the parallel build tripped over itself: continue with
+`-rf :<module>` and without `-T`.
+
 Then make the tree, jar list and scans again under `…-after` and compare:
 
 - No version went down, and no library is there in two versions.
@@ -99,7 +102,7 @@ over the test output.
 | MongoDB driver, Jackson, Guava, JAXB, asm, Tomcat | The full suite as CodeBuild runs it: `-Dcustom.environment=mongodb -Dnuxeo.test.core=mongodb` with MongoDB and OpenSearch 1 from `ci/codebuild/docker-compose.yaml` |
 | AWS SDK, S3 encryption client | `nuxeo-core-binarymanager-s3`. With normal credentials these tests reach real AWS: use a local S3 server and dummy credentials |
 | HTML sanitizer or its policy | `nuxeo-platform-htmlsanitizer`, plus the attack payload of the advisory |
-| Tomcat, Netty, httpclient5 | Start the built server and call the REST API |
+| Tomcat, Netty, httpclient5, Kafka | Build vault-core `development` against the local result, install its packages in the built server in the order of `deploy/vault-core-docker/Dockerfile`, and start it with Kafka, MongoDB, OpenSearch 2 and a local S3 server. Give it a document search index too (`tenant-config` template of vault-core): without one, only the audit uses OpenSearch. Ingest a SIP, change and delete a document, search, and compare the errors in the log with those of the old version. |
 
 The full suite takes long. The PR build runs it too, but read the results: compare the number of tests with the
 previous build.
