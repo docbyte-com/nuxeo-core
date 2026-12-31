@@ -228,7 +228,7 @@ public class TestLibKafka {
 
     protected boolean topicExists(String topic) {
         try (AdminClient adminClient = AdminClient.create(getAdminProperties())) {
-            adminClient.describeTopics(Collections.singletonList(topic)).values().get(topic).get();
+            adminClient.describeTopics(Collections.singletonList(topic)).topicNameValues().get(topic).get();
             return true;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

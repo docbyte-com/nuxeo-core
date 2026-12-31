@@ -298,7 +298,7 @@ public class KafkaUtils implements AutoCloseable {
     public boolean topicReady(String topic, int expectedPartitions) {
         try {
             TopicDescription desc = adminClient.describeTopics(Collections.singletonList(topic))
-                                               .values()
+                                               .topicNameValues()
                                                .get(topic)
                                                .get();
             if (desc.partitions().size() < 1) {
@@ -332,7 +332,7 @@ public class KafkaUtils implements AutoCloseable {
     public int partitions(String topic) {
         try {
             TopicDescription desc = adminClient.describeTopics(Collections.singletonList(topic))
-                                               .values()
+                                               .topicNameValues()
                                                .get(topic)
                                                .get();
             log.debug("Topic: {} exists: {}", topic, desc);
@@ -408,7 +408,7 @@ public class KafkaUtils implements AutoCloseable {
     public int getNumberOfPartitions(String topic) {
         DescribeTopicsResult descriptions = adminClient.describeTopics(Collections.singletonList(topic));
         try {
-            return descriptions.values().get(topic).get().partitions().size();
+            return descriptions.topicNameValues().get(topic).get().partitions().size();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new StreamRuntimeException(e);

@@ -159,8 +159,8 @@
     <mongo.java.driver.version>5.17.0</mongo.java.driver.version>
     <quartz.mongodb.version>2.4.0</quartz.mongodb.version>
 
-    <kafka.version>3.9.2</kafka.version>
-    <confluent.version>7.9.9</confluent.version>
+    <kafka.version>4.3.2</kafka.version>
+    <confluent.version>8.3.4</confluent.version>
     <metrics.version>5.0.8</metrics.version>
     <amqp.client.version>5.39.0</amqp.client.version>
     <opencensus.version>0.31.1</opencensus.version>
