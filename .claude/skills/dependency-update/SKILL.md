@@ -31,6 +31,7 @@ the OpenSearch 2 clients for search and audit.
 |---|---|
 | `owasp-java-html-sanitizer` `…NX1` | Nuxeo's own build. `HtmlSanitizerServiceImpl` needs its extra `org.owasp.html.antisamy` classes, which no official release has. CVE-2025-66021 is reported on it; its attack payloads were tried on our policy and came out empty (December 2026). |
 | `avro` 1.12.1 | 1.12.2 refuses every class that isn't on a trust list, also our own `Record`. The stream service then doesn't start, and tests only log it. Moving on needs a trust list for our classes and those of vault-core and customers. |
+| `commons-codec` 1.22.1 | 1.23.0 is stricter in strict mode, which OpenSAML uses: a Base64 SAML message with other line breaks than every 76 characters is refused, so logins can fail. `SAMLAuthenticatorTest` catches it. Moving on needs a decoder that accepts such messages. |
 | `kotlin` | Must stay equal to the version in vault-core. |
 | `xmlsec` | Pinned for DSS, the signature library of vault-core. |
 | `netty-tcnative` | Take the version in the `netty-parent` pom of our Netty version, not the latest. |
@@ -101,6 +102,7 @@ over the test output.
 | Kafka, Confluent, Avro, snappy, lz4, zstd | **Not in CI.** Start a broker of the version we run in AWS, then `mvn install -pl modules/runtime/nuxeo-stream,modules/runtime/nuxeo-runtime-stream -Dkafka=true`. `TestStreamService.testMixedLogConfig` always fails with Kafka on. Also write and read a topic with each compression type, and check `aws-msk-iam-auth` from vault-core. |
 | MongoDB driver, Jackson, Guava, JAXB, asm, Tomcat | The full suite as CodeBuild runs it: `-Dcustom.environment=mongodb -Dnuxeo.test.core=mongodb` with MongoDB and OpenSearch 1 from `ci/codebuild/docker-compose.yaml` |
 | AWS SDK, S3 encryption client | `nuxeo-core-binarymanager-s3`. With normal credentials these tests reach real AWS: use a local S3 server and dummy credentials |
+| PDFBox | `nuxeo-platform-pdf-utils`. `PDFUtilsTest.testUtilsSaveInTempFile` compares the file size, which changes between versions. Compare pages, text and rendering of the saved files before changing the number. |
 | HTML sanitizer or its policy | `nuxeo-platform-htmlsanitizer`, plus the attack payload of the advisory |
 | Tomcat, Netty, httpclient5, Kafka | Build vault-core `development` against the local result, install its packages in the built server in the order of `deploy/vault-core-docker/Dockerfile`, and start it with Kafka, MongoDB, OpenSearch 2 and a local S3 server. Give it a document search index too (`tenant-config` template of vault-core): without one, only the audit uses OpenSearch. Ingest a SIP, change and delete a document, search, and compare the errors in the log with those of the old version. |
 
