@@ -718,6 +718,8 @@ public class DBSSession extends BaseSession {
             case KEY_IS_RECORD:
             case KEY_RETAIN_UNTIL:
             case KEY_HAS_LEGAL_HOLD:
+                // keep the live doc's higher token: a restore is a new revision, not a counter revert
+            case KEY_SYS_CHANGE_TOKEN:
                 return true;
         }
         return false;

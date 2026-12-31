@@ -18,6 +18,7 @@
  */
 package org.nuxeo.ecm.platform.oauth2.providers;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -95,6 +96,9 @@ public class OAuth2ServiceProviderRegistryImpl extends DefaultComponent implemen
         if (StringUtils.isBlank(serviceName)) {
             throw new IllegalArgumentException("The provider's service name cannot be blank!");
         }
+        if (StringUtils.isBlank(authorizationServerURL)) {
+            throw new IllegalArgumentException("The provider's authorization server URL cannot be blank!");
+        }
         DirectoryService ds = Framework.getService(DirectoryService.class);
         try (Session session = ds.open(DIRECTORY_NAME)) {
             DocumentModel creationEntry = session.createEntryModel();
@@ -120,6 +124,12 @@ public class OAuth2ServiceProviderRegistryImpl extends DefaultComponent implemen
 
     @Override
     public OAuth2ServiceProvider updateProvider(String serviceName, OAuth2ServiceProvider provider) {
+        if (StringUtils.isBlank(provider.getServiceName())) {
+            throw new IllegalArgumentException("The provider's service name cannot be blank!");
+        }
+        if (StringUtils.isBlank(provider.getAuthorizationServerURL())) {
+            throw new IllegalArgumentException("The provider's authorization server URL cannot be blank!");
+        }
         DirectoryService ds = Framework.getService(DirectoryService.class);
         try (Session session = ds.open(DIRECTORY_NAME)) {
             DocumentModel entry = getProviderDocModel(serviceName);
@@ -209,16 +219,23 @@ public class OAuth2ServiceProviderRegistryImpl extends DefaultComponent implemen
 
     @Override
     public void start(ComponentContext context) {
+        // LinkedHashMap keeps contribution order so registration is deterministic (merge fn unreachable: names are
+        // unique, getDescriptors() already merges by id) - NXP-33886
         providers = this.<OAuth2ServiceProviderDescriptor> getDescriptors(PROVIDER_EP)
                         .stream()
                         .filter(OAuth2ServiceProviderDescriptor::isEnabled)
-                        .collect(Collectors.toMap(OAuth2ServiceProviderDescriptor::getName, Function.identity()));
+                        .collect(Collectors.toMap(OAuth2ServiceProviderDescriptor::getName, Function.identity(),
+                                (a, b) -> b, LinkedHashMap::new));
         // register contributed providers
         for (var descriptor : providers.values()) {
             if (getProvider(descriptor.getName()) == null) {
-                addProvider(descriptor.getName(), descriptor.getDescription(), descriptor.getTokenServerURL(),
-                        descriptor.getAuthorizationServerURL(), descriptor.getClientId(), descriptor.getClientSecret(),
-                        List.of(descriptor.getScopes()));
+                try {
+                    addProvider(descriptor.getName(), descriptor.getDescription(), descriptor.getTokenServerURL(),
+                            descriptor.getAuthorizationServerURL(), descriptor.getClientId(),
+                            descriptor.getClientSecret(), List.of(descriptor.getScopes()));
+                } catch (IllegalArgumentException e) {
+                    log.error("Failed to register OAuth2 provider: {}", descriptor.getName(), e);
+                }
             } else {
                 log.info("Provider: {} is already in the Database, XML contribution  won't overwrite it",
                         descriptor::getName);

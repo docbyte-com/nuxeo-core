@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2018 Nuxeo (http://nuxeo.com/) and others.
+ * (C) Copyright 2018-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.nuxeo.ecm.core.api.AsyncService;
+import org.nuxeo.ecm.core.api.ConcurrentUpdateException;
 import org.nuxeo.ecm.core.bulk.message.BulkBucket;
 import org.nuxeo.ecm.core.bulk.message.BulkCommand;
 import org.nuxeo.ecm.core.bulk.message.BulkStatus;
@@ -44,16 +45,16 @@ public interface BulkService extends AsyncService<String, BulkStatus, Map<String
      * (the method is not transactional).
      *
      * @throws IllegalArgumentException when the command is invalid
-     * @throws IllegalStateException when the bulk action is exclusive and another one is already running
+     * @throws ConcurrentUpdateException when the bulk action is exclusive and another one is already running
      * @param command the command to submit
      * @return a unique bulk command identifier
      */
     String submit(BulkCommand command);
 
     /**
-     * Submits a {@link BulkCommand} that will be processed asynchronously only if the transaction commits
-     * successfully (nothing will be submitted in case of transaction rollback).
-     * Note that the {@link #getStatus(Serializable)} will return an unknown state until transaction is committed.
+     * Submits a {@link BulkCommand} that will be processed asynchronously only if the transaction commits successfully
+     * (nothing will be submitted in case of transaction rollback). Note that the {@link #getStatus(Serializable)} will
+     * return an unknown state until transaction is committed.
      *
      * @since 2021.18
      * @param command the command to submit

@@ -25,6 +25,7 @@ import static org.nuxeo.lib.stream.computation.AbstractComputation.OUTPUT_1;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.nuxeo.ecm.core.bulk.message.BulkCommand;
@@ -61,13 +62,15 @@ public class IndexingBackgroundAction implements StreamProcessorTopology {
 
         @Override
         public void startBucket(String bucketKey) {
-            delete = false;
             BulkCommand command = getCurrentCommand();
+            delete = Boolean.parseBoolean(Objects.toString(command.getParam(DELETE_PARAM)));
             if (command.getParam(INDEXES_PARAM) instanceof List<?> objects) {
                 filterIndexes = objects.stream()
                                        .filter(Objects::nonNull)
                                        .map(Object::toString)
                                        .collect(Collectors.toSet());
+            } else {
+                filterIndexes = Set.of();
             }
         }
     }
