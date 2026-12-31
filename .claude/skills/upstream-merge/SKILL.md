@@ -1,12 +1,12 @@
 ---
 name: upstream-merge
-description: Perform the periodic merge of upstream nuxeo/nuxeo (remote `fork`, branch `2025`) into a new `merge/YYYY.MM` branch of this docbyte fork. Resolves conflicts per docbyte conventions (cloud.docbyte.nuxeo groupIds, internal version numbering), normalizes new upstream modules, bumps the internal version, verifies the build, and opens a PR to `development`. Use when asked to sync/merge/pull in upstream Nuxeo changes.
+description: Perform the periodic merge of upstream nuxeo/nuxeo (remote `fork`, branch `2025`) into a new `merge/YYYY.MM` branch of this docbyte fork. Resolves conflicts per docbyte conventions (com.docbyte.nuxeo groupIds, internal version numbering), normalizes new upstream modules, bumps the internal version, verifies the build, and opens a PR to `development`. Use when asked to sync/merge/pull in upstream Nuxeo changes.
 ---
 
 # Upstream merge playbook (docbyte nuxeo-core fork)
 
 This repo is docbyte's fork of the Nuxeo LTS monorepo. The fork rewrites Maven
-groupIds (`org.nuxeo*` → `cloud.docbyte.nuxeo*`) and uses an internal version
+groupIds (`org.nuxeo*` → `com.docbyte.nuxeo*`) and uses an internal version
 scheme (e.g. `2026.3.0-SNAPSHOT`, "Devops v4" numbering) instead of upstream's
 `2025.x-SNAPSHOT`. Periodically the latest upstream changes are merged in via a
 dedicated merge branch. This skill automates that process.
@@ -21,10 +21,10 @@ dedicated merge branch. This skill automates that process.
 ## Fork invariants (what makes conflicts predictable)
 
 1. **GroupId mapping**: every artifact **built by this repo** uses the upstream
-   groupId with `org.` replaced by `cloud.docbyte.` — e.g.
-   `org.nuxeo.ecm.platform` → `cloud.docbyte.nuxeo.ecm.platform`,
-   `org.nuxeo.runtime` → `cloud.docbyte.nuxeo.runtime`, `org.nuxeo.lib.stream` →
-   `cloud.docbyte.nuxeo.lib.stream`, root `org.nuxeo` → `cloud.docbyte.nuxeo`.
+   groupId with `org.` replaced by `com.docbyte.` — e.g.
+   `org.nuxeo.ecm.platform` → `com.docbyte.nuxeo.ecm.platform`,
+   `org.nuxeo.runtime` → `com.docbyte.nuxeo.runtime`, `org.nuxeo.lib.stream` →
+   `com.docbyte.nuxeo.lib.stream`, root `org.nuxeo` → `com.docbyte.nuxeo`.
 2. **GroupId exceptions — keep `org.nuxeo`**: artifacts NOT built by this repo,
    pulled from Nuxeo's public repos:
    - `org.nuxeo.build` (maven plugins)
@@ -44,7 +44,7 @@ dedicated merge branch. This skill automates that process.
    may need `/core/...` (see commit `5ebe088ce44`).
 5. **Assemblies**: `packages/*/src/main/assemble/assembly.xml` files that filter
    by groupId pattern must list **both** patterns side by side:
-   `org.nuxeo*` **and** `cloud.docbyte.nuxeo*` (includes and excludes; see
+   `org.nuxeo*` **and** `com.docbyte.nuxeo*` (includes and excludes; see
    commit `0e1041c34a5`).
 6. **CI is AWS CodeBuild**, scripts in `ci/codebuild/` (`installRequirements.sh`
    installs native tools: LibreOffice, ffmpeg, ImageMagick, exiftool…). Upstream
@@ -90,7 +90,7 @@ libraries: take **theirs** (upstream's dependency bumps are wanted).
 **pom.xml `<groupId>` lines**: take upstream's *structure* with the docbyte
 prefix. If upstream moved an artifact to a different groupId, apply the mapping
 to the new one (e.g. upstream moved `nuxeo-automation-test` to
-`org.nuxeo.ecm.automation` → ours becomes `cloud.docbyte.nuxeo.ecm.automation`,
+`org.nuxeo.ecm.automation` → ours becomes `com.docbyte.nuxeo.ecm.automation`,
 commit `ddb495c8c93`). Never resolve to a bare `org.nuxeo*` id unless it's on
 the exception list.
 
@@ -126,7 +126,7 @@ grep -rn --include=pom.xml -P '<version>2025\.\d+(\.\d+)?-SNAPSHOT' .
 
 # Assembly groupId patterns missing the docbyte sibling
 grep -rln 'org\.nuxeo\*' packages/*/src/main/assemble/assembly.xml \
-  | xargs grep -L 'cloud\.docbyte\.nuxeo\*'
+  | xargs grep -L 'com\.docbyte\.nuxeo\*'
 ```
 
 A fast way to catch remaining groupId mistakes is a resolution run:
